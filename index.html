@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E4A3D">
+<meta name="description" content="AZUR HÔTEL — hôtel de bord de mer. Chambres & suites, restaurant, spa et carte. Contact direct par WhatsApp ou téléphone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AZUR HÔTEL">
+<meta property="og:title" content="AZUR HÔTEL — Votre havre de paix au bord de l'océan">
+<meta property="og:description" content="Chambres & suites, restaurant, spa. Contact direct par WhatsApp ou téléphone — un séjour d'exception en bord de mer.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AZUR HÔTEL">
+<meta name="twitter:description" content="Chambres & suites, restaurant, spa. Contact direct par WhatsApp ou téléphone.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://jrdoxnbfeiwstjlmqptj.supabase.co; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<title>AZUR HÔTEL — Votre havre de paix au bord de l'océan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E4A3D'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='30' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://jrdoxnbfeiwstjlmqptj.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="boot-loader" id="bootLoader" role="status" aria-live="polite" aria-label="Chargement de l'hôtel">
+  <div class="boot-brand">AZUR HÔTEL</div>
+  <div class="boot-spinner" aria-hidden="true"></div>
+  <div class="boot-text">Préparation de votre séjour…</div>
+</div>
+
+<div class="intro-screen intro-hidden" id="introScreen" aria-hidden="true">
+  <img class="intro-bg-image" id="introBackgroundImage" src="" alt="">
+  <div class="intro-shade"></div>
+  <div class="intro-curtain intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain-bottom"></div>
+  <div class="intro-content">
+    <div class="intro-brand" id="introBrand">AZUR HÔTEL</div>
+    <div class="intro-tagline" id="introTagline">VOTRE HAVRE DE PAIX AU BORD DE L'OCÉAN</div>
+    <button class="intro-enter" id="introEnter" type="button" onclick="hideIntro()">DÉCOUVRIR</button>
+  </div>
+</div>
+
+<div class="marquee" aria-label="Bandeau défilant">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <button class="icon-btn" onclick="openMenu()" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <button class="brand brand-text" onclick="go('home')" aria-label="Retour à l'accueil">
+      <span class="brand-name" id="headerName">AZUR HÔTEL</span>
+      <span class="brand-slogan" id="headerSlogan">HÔTEL · BORD DE MER · DAKAR</span>
+    </button>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleSearch()" aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openContactChoice()" aria-label="Nous contacter" title="Nous contacter">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.07c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.93-4.36-.14-.19-1.17-1.56-1.17-2.97s.74-2.1 1-2.39c.26-.29.57-.36.76-.36h.55c.18 0 .42-.03.64.51.24.6.83 2.06.9 2.21.07.15.12.32.02.5-.1.19-.15.3-.29.47-.14.16-.3.36-.43.48-.14.14-.29.29-.13.57.16.29.71 1.19 1.53 1.93 1.05.95 1.94 1.25 2.22 1.39.28.15.44.12.6-.07.17-.19.7-.83.89-1.11.19-.29.38-.24.63-.15.26.1 1.65.79 1.93.93.28.15.47.22.54.34.07.13.07.73-.17 1.42Z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="search-panel hidden" id="searchPanel">
+    <input id="searchInput" class="input" placeholder="Rechercher une chambre, un plat, une offre…" oninput="onSearchInput(this.value)" onkeydown="if(event.key==='Enter')submitSearch()" aria-label="Rechercher">
+    <button class="primary-btn" type="button" style="width:100%;margin-top:8px" onclick="submitSearch()">Rechercher</button>
+  </div>
+  <nav class="main-nav" id="mainNav" aria-label="Navigation principale"><span class="sr-only">Navigation</span></nav>
+</header>
+
+<main class="main-content">
+  <!-- ACCUEIL -->
+  <section id="view-home">
+    <div class="hero" id="heroBlock">
+      <div class="hero-slides" id="heroSlides"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow reveal" id="heroEyebrow">Bienvenue à AZUR HÔTEL</p>
+        <h1 class="reveal reveal-delay-1" id="heroTitle">UN SÉJOUR D'EXCEPTION AU BORD DE L'OCÉAN</h1>
+        <p class="hero-sub reveal reveal-delay-2" id="heroSubtitle">Chambres et suites, restaurant, spa et vue imprenable sur l'Atlantique.</p>
+        <div class="hero-actions reveal reveal-delay-3">
+          <button class="hero-cta" id="heroButton">Réserver un séjour</button>
+          <button class="hero-cta hero-cta-ghost" id="heroButton2">Découvrir les chambres</button>
+        </div>
+      </div>
+      <div class="hero-controls" id="heroControls"></div>
+    </div>
+
+    <section class="about" id="aboutSection">
+      <div class="about-media reveal">
+        <div class="slider" id="aboutSlider"></div>
+      </div>
+      <div class="about-body">
+        <div class="section-eyebrow reveal" id="aboutEyebrow">L'établissement</div>
+        <h2 class="about-title reveal reveal-delay-1" id="aboutTitle">Un refuge élégant entre mer et lumière</h2>
+        <p class="about-text reveal reveal-delay-2" id="aboutText"></p>
+        <div class="about-stats reveal reveal-delay-3" id="aboutStats"></div>
+        <div class="about-actions reveal reveal-delay-3">
+          <button class="text-link" onclick="go('location')">Nous trouver</button>
+          <button class="text-link" onclick="go('menu')">Voir la carte</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head reveal" id="roomsSection">
+      <div><div class="eyebrow">Hébergements</div><h2 id="roomsHeading">Chambres & Suites</h2></div>
+      <span id="roomCount"></span>
+    </div>
+    <div class="room-grid" id="roomGrid"></div>
+    <div class="section-more reveal"><button class="secondary-btn" onclick="go('rooms')">Voir toutes les chambres</button></div>
+
+    <div id="extraBannersTop" class="extra-banners"></div>
+
+    <div class="editorial-break" id="editorialBreak">
+      <div class="banner-two reveal">
+        <div class="banner-two-slides" id="bannerTwoSlides"></div>
+        <div class="banner-two-content hidden" id="bannerTwoContent"></div>
+      </div>
+      <div id="extraBannersMiddle" class="extra-banners"></div>
+    </div>
+
+    <div class="section-head reveal" id="servicesSection"><div><div class="eyebrow">Prestations</div><h2>Services & Équipements</h2></div><span>Ce qui fait notre différence</span></div>
+    <div class="service-grid" id="serviceGrid"></div>
+    <div class="section-more reveal"><button class="secondary-btn" onclick="go('services')">Tous nos services</button></div>
+
+    <section class="menu-teaser reveal" id="menuTeaser">
+      <div class="section-head"><div><div class="eyebrow">Restaurant & Bar</div><h2 id="menuTeaserTitle">Notre carte</h2></div><span id="menuTeaserSub"></span></div>
+      <div class="menu-teaser-body" id="menuTeaserBody"></div>
+      <div class="section-more"><button class="secondary-btn" onclick="go('menu')">Découvrir la carte complète</button></div>
+    </section>
+
+    <div class="section-head reveal" id="offersSection"><div><div class="eyebrow">Séjours</div><h2>Nos offres spéciales</h2></div><span>Tarifs & promotions</span></div>
+    <div class="offer-grid" id="offerGrid"></div>
+
+    <div class="section-head reveal" id="newsSection"><div><div class="eyebrow">Journal</div><h2>Actualités de l'hôtel</h2></div><span>Événements & inspirations</span></div>
+    <div class="news-grid" id="newsGrid"></div>
+    <div class="section-more reveal"><button class="secondary-btn" onclick="go('news')">Toutes les actualités</button></div>
+
+    <section class="editorial-section" id="editorialSection">
+      <div class="editorial-kicker reveal">L'art de recevoir</div>
+      <h2 class="editorial-slogan reveal reveal-delay-1" id="editorialSlogan">VOTRE HAVRE DE PAIX</h2>
+      <div class="editorial-carousel"><div class="editorial-track" id="editorialTrack"></div></div>
+      <div class="editorial-arrows">
+        <button class="editorial-arrow" onclick="moveEditorial(-1)" aria-label="Image précédente">‹</button>
+        <span class="editorial-count" id="editorialCount"></span>
+        <button class="editorial-arrow" onclick="moveEditorial(1)" aria-label="Image suivante">›</button>
+      </div>
+    </section>
+
+    <section class="loc-teaser reveal" id="locTeaser"></section>
+
+    <div id="extraBannersBottom" class="extra-banners"></div>
+  </section>
+
+  <!-- CHAMBRES -->
+  <section id="view-rooms" class="hidden"></section>
+  <!-- OFFRES -->
+  <section id="view-offers" class="hidden"></section>
+  <!-- SERVICES -->
+  <section id="view-services" class="hidden"></section>
+  <!-- CARTE / MENU -->
+  <section id="view-menu" class="hidden"></section>
+  <!-- ACTUALITÉS -->
+  <section id="view-news" class="hidden"></section>
+  <!-- LOCALISATION -->
+  <section id="view-location" class="hidden"></section>
+  <!-- INFOS PRATIQUES -->
+  <section id="view-info" class="hidden"></section>
+  <!-- FAVORIS -->
+  <section id="view-fav" class="hidden"></section>
+  <!-- COMPTE -->
+  <section id="view-account" class="hidden"></section>
+</main>
+
+<footer class="site-footer" id="siteFooter"></footer>
+
+<div class="action-bar" id="actionBar" aria-label="Actions rapides">
+  <button class="action-bar-call" type="button" onclick="openContactChoice()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+    <span>Appeler</span>
+  </button>
+  <button class="action-bar-book" type="button" onclick="openReserve()">Réserver</button>
+</div>
+
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Menu" onclick="if(event.target===this)closeMenu()">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div><div class="drawer-brand" id="menuBrand">AZUR HÔTEL</div><div class="drawer-sub">Hôtel · Restaurant · Bord de mer</div></div>
+      <button class="icon-btn" onclick="closeMenu()" aria-label="Fermer le menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="menuBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="roomOverlay" role="dialog" aria-modal="true" aria-label="Chambre" onclick="if(event.target===this)closeRoom()">
+  <div class="sheet">
+    <div class="sheet-header">
+      <span class="sheet-title" id="roomModalCat">Chambre</span>
+      <button class="icon-btn" onclick="closeRoom()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="roomModalBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="galleryOverlay" role="dialog" aria-modal="true" aria-label="Galerie photo" onclick="if(event.target===this)closeGallery()">
+  <div class="gallery-view">
+    <div class="gallery-head">
+      <span class="sheet-title" id="galleryTitle">Galerie</span>
+      <button class="icon-btn" onclick="closeGallery()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="gallery-stage" id="galleryStage"></div>
+    <div class="gallery-foot" id="galleryFoot"></div>
+  </div>
+</div>
+
+<div class="overlay" id="legalOverlay" role="dialog" aria-modal="true" aria-label="Informations légales" onclick="if(event.target===this)closeLegal()">
+  <div class="sheet">
+    <div class="sheet-header">
+      <span class="sheet-title" id="legalTitle">Informations</span>
+      <button class="icon-btn" onclick="closeLegal()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"><div class="legal-body" id="legalBody"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-label="Demande de réservation" onclick="if(event.target===this)closeReserve()">
+  <div class="sheet booking-sheet">
+    <div class="sheet-header">
+      <span class="sheet-title">Demande de réservation</span>
+      <button class="icon-btn" onclick="closeReserve()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="bookingBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="contactOverlay" role="dialog" aria-modal="true" aria-label="Nous contacter" onclick="if(event.target===this)closeContactChoice()">
+  <div class="sheet">
+    <div class="sheet-header">
+      <span class="sheet-title">Nous contacter</span>
+      <button class="icon-btn" onclick="closeContactChoice()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="contactBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="pinOverlay" role="dialog" aria-modal="true" aria-label="Connexion administrateur" onclick="if(event.target===this)closePin()">
+  <div class="sheet">
+    <div class="sheet-body pin-box">
+      <h3>Connexion administrateur</h3>
+      <p>Accès réservé à la direction</p>
+      <div class="field" style="text-align:left"><label for="adminLogin">Identifiant admin</label><input id="adminLogin" class="input" autocomplete="username" placeholder="Identifiant" onkeydown="if(event.key==='Enter')checkPin()"></div>
+      <div class="field" style="text-align:left;margin-top:10px"><label for="adminPassword">Mot de passe</label><input id="adminPassword" type="password" class="input" autocomplete="current-password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')checkPin()"></div>
+      <p class="pin-error hidden" id="pinError">Identifiant ou mot de passe incorrect</p>
+      <button class="primary-btn" style="width:100%;margin-top:12px" onclick="checkPin()">Se connecter</button>
+      <button class="secondary-btn" style="width:100%;margin-top:8px" onclick="closePin()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="seller-full" id="sellerOverlay" role="dialog" aria-modal="true" aria-label="Espace administrateur">
+  <div class="seller-top">
+    <div class="seller-title">Espace Administration</div>
+    <div class="seller-top-actions">
+      <button class="secondary-btn" onclick="closeSeller();go('home')">Voir le site</button>
+      <button class="secondary-btn" onclick="logoutSeller()">Se déconnecter</button>
+    </div>
+  </div>
+  <div class="seller-tabs">
+    <button class="seller-tab active" data-stab="dashboard" onclick="sellerTab('dashboard')">Tableau de bord</button>
+    <button class="seller-tab" data-stab="config" onclick="sellerTab('config')">Hôtel & Pages</button>
+    <button class="seller-tab" data-stab="cats" onclick="sellerTab('cats')">Catégories</button>
+    <button class="seller-tab" data-stab="rooms" onclick="sellerTab('rooms')">Chambres & Suites</button>
+    <button class="seller-tab" data-stab="menu" onclick="sellerTab('menu')">Carte & Menu</button>
+    <button class="seller-tab" data-stab="offers" onclick="sellerTab('offers')">Offres</button>
+    <button class="seller-tab" data-stab="services" onclick="sellerTab('services')">Services</button>
+    <button class="seller-tab" data-stab="news" onclick="sellerTab('news')">Actualités</button>
+    <button class="seller-tab" data-stab="location" onclick="sellerTab('location')">Localisation</button>
+    <button class="seller-tab" data-stab="data" onclick="sellerTab('data')">Données & Sécurité</button>
+  </div>
+  <div class="seller-content" id="sellerContent"></div>
+</div>
+
+<input id="importInput" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(this)">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sync-bar hidden" id="syncBar" role="status" aria-live="polite">
+  <span class="sync-spinner" aria-hidden="true"></span>
+  <span id="syncText">Synchronisation…</span>
+  <button class="sync-retry hidden" id="syncRetry" type="button" onclick="retrySync()">Réessayer</button>
+</div>
+<div class="version-bar hidden" id="versionBar" role="alert">
+  <span>Une nouvelle version du site est disponible.</span>
+  <button type="button" onclick="location.reload()">Actualiser</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7211a71199f12aa',t:'MTc5ODYzNDMyNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7211a71199f12aa',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
