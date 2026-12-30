@@ -1072,6 +1072,55 @@ const DEFAULT_CREDENTIALS = { adminUsername: 'admin' };
 function hasAdminLock(){ return !!(state && ((state.remote && state.remote.hash) || state.credHash)); }
 const isDefaultCredentials = () => !hasAdminLock();
 
+/* ---- Optimisation des images (poids réseau) ---- */
+const _unsRe = /^(https:\/\/images\.unsplash\.com\/photo-[\w-]+)\?(.*)$/;
+const imgScaled = (u, maxW, q) => {
+  const s = String(u || '');
+  if(s.startsWith('data:')) return s;
+  const m = s.match(_unsRe); if(!m) return s;
+  const p = new URLSearchParams(m[2]);
+  p.set('auto', 'format');
+  const w0 = parseInt(p.get('w') || '0', 10), h0 = parseInt(p.get('h') || '0', 10);
+  const w = Math.min(w0 || maxW, maxW);
+  p.set('w', String(w));
+  if(h0 > 0 && w0 > 0) p.set('h', String(Math.round(h0 * w / w0)));
+  p.set('q', String(q));
+  return m[1] + '?' + p.toString();
+};
+const imgWideSmall = u => imgScaled(u, 420, 64);
+const imgWide = u => imgScaled(u, 900, 72);
+const imgCardSmall = u => imgScaled(u, 420, 64);
+const imgCard = u => imgScaled(u, 720, 74);
+const imgHeroSmall = u => imgScaled(u, 420, 62);
+const imgHero = u => imgScaled(u, 760, 68);
+const imgHeroBig = u => imgScaled(u, 1080, 70);
+const imgTiny = u => imgScaled(u, 160, 60);
+const imgBig = u => imgScaled(u, 1500, 74);
+const SAFE_SRCSET_RE = /^https:\/\/[^\s"'<>]+\s+\d+w(,\s*https:\/\/[^\s"'<>]+\s+\d+w){1,2}$/;
+const safeSrcset = ss => { const t = String(ss || ''); return SAFE_SRCSET_RE.test(t) ? t : ''; };
+const respImg = (u, kind) => {
+  const base = safeImg(u);
+  if(base === FALLBACK_IMG || !_unsRe.test(base)) return `src="${base}"`;
+  if(kind === 'tiny') return `src="${safeImg(imgTiny(base))}"`;
+  const small = kind === 'hero' ? imgHeroSmall(base) : kind === 'card' ? imgCardSmall(base) : imgWideSmall(base);
+  const mid = kind === 'hero' ? imgHero(base) : kind === 'card' ? imgCard(base) : imgWide(base);
+  const w1 = 420, w2 = kind === 'hero' ? 760 : kind === 'card' ? 720 : 900;
+  const big = kind === 'hero' ? imgHeroBig(base) : '';
+  const ss = safeSrcset(big ? (small + ' ' + w1 + 'w, ' + safeImg(mid) + ' ' + w2 + 'w, ' + safeImg(big) + ' 1080w') : (small + ' ' + w1 + 'w, ' + safeImg(mid) + ' ' + w2 + 'w'));
+  if(!ss) return `src="${safeImg(mid)}"`;
+  return `src="${safeImg(mid)}" srcset="${ss}" sizes="${kind === 'hero' ? '(max-width: 900px) 88vw, 1100px' : kind === 'card' ? '(max-width: 640px) 100vw, 420px' : '(max-width: 900px) 100vw, 900px'}"`;
+};
+function loadHeroSlide(i){
+  const el = document.querySelector('#heroSlides [data-hero="' + i + '"]'); if(!el) return;
+  const src = (getHeroSlides() || [])[i]; if(!src) return;
+  const mid = safeImg(imgHero(src)), sm = imgHeroSmall(src), big = safeImg(imgHeroBig(src));
+  const ss = safeSrcset(sm + ' 420w, ' + mid + ' 760w, ' + big + ' 1080w');
+  if(ss) el.setAttribute('srcset', ss);
+  el.setAttribute('sizes', '(max-width: 900px) 88vw, 1100px');
+  el.removeAttribute('data-hero');
+  el.src = mid;
+}
+
 /* ---- Images (Unsplash) ---- */
 const U = (slug, w = 1080, h = 760) => `https://images.unsplash.com/photo-${slug}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
 const HOTEL_IMG = {
@@ -1584,7 +1633,7 @@ function introShadowCss(c, asFilter){
 }
 function updateIntroContent(){
   const c = state.config; const screen = document.getElementById('introScreen');
-  if(screen) screen.style.setProperty('--intro-bg', `url("${c.introBackgroundImage || INTRO_BG_DEFAULT}")`);
+  if(screen) screen.style.setProperty('--intro-bg', introActive ? `url("${imgWide(c.introBackgroundImage || INTRO_BG_DEFAULT)}")` : 'none');
   const brand = document.getElementById('introBrand'), tagline = document.getElementById('introTagline'), bg = document.getElementById('introBackgroundImage');
   if(brand){
     brand.textContent = c.introTitle || c.hotelName || 'AZUR HÔTEL';
@@ -1596,13 +1645,13 @@ function updateIntroContent(){
       const color = hexToRgb(c.introTextColor) ? c.introTextColor : 'var(--accent)';
       brand.style.backgroundImage = 'none'; brand.style.backgroundColor = 'transparent'; brand.style.webkitBackgroundClip = 'border-box'; brand.style.backgroundClip = 'border-box'; brand.style.color = color; brand.style.webkitTextFillColor = color;
     } else {
-      brand.style.backgroundImage = `url("${(/^https:\/\//.test(c.introTextImage||'') || String(c.introTextImage||'').startsWith('data:')) ? (c.introTextImage||INTRO_TEXT_DEFAULT) : INTRO_TEXT_DEFAULT}")`; brand.style.backgroundColor = 'var(--ink)'; brand.style.color = 'transparent'; brand.style.webkitTextFillColor = 'transparent'; brand.style.webkitBackgroundClip = 'text'; brand.style.backgroundClip = 'text';
+      brand.style.backgroundImage = introActive ? `url("${imgWide((/^https:\/\//.test(c.introTextImage||'') || String(c.introTextImage||'').startsWith('data:')) ? (c.introTextImage||INTRO_TEXT_DEFAULT) : INTRO_TEXT_DEFAULT)}")` : 'none'; brand.style.backgroundColor = 'var(--ink)'; brand.style.color = 'transparent'; brand.style.webkitTextFillColor = 'transparent'; brand.style.webkitBackgroundClip = 'text'; brand.style.backgroundClip = 'text';
     }
     brand.style.textShadow = mode === 'image' ? 'none' : introShadowCss(c,false);
     brand.style.filter = mode === 'image' ? introShadowCss(c,true) : 'none';
   }
   if(tagline) tagline.textContent = c.slogan || '';
-  if(bg){ bg.onerror = () => { bg.onerror=null; bg.src = INTRO_BG_DEFAULT; }; bg.src = (String(c.introBackgroundImage||'data:').startsWith('data:') || /^https:\/\//.test(c.introBackgroundImage||'')) ? (c.introBackgroundImage || INTRO_BG_DEFAULT) : INTRO_BG_DEFAULT; }
+  if(bg){ bg.onerror = () => { bg.onerror=null; bg.src = INTRO_BG_DEFAULT; }; const isrc = (String(c.introBackgroundImage||'data:').startsWith('data:') || /^https:\/\//.test(c.introBackgroundImage||'')) ? (c.introBackgroundImage || INTRO_BG_DEFAULT) : INTRO_BG_DEFAULT; if(introActive){ bg.src = imgWide(isrc); } else { bg.removeAttribute('src'); } }
 }
 function showIntro(force = false){
   const screen = document.getElementById('introScreen'); if(!screen){ introActive = false; return; }
@@ -1647,10 +1696,10 @@ function revealNew(root){ if(!root || !root.querySelectorAll) return; requestAni
 function sliderHTML(images, opts = {}){
   const imgs = (images || []).filter(Boolean); const id = opts.id || '';
   if(!imgs.length) return `<img src="${FALLBACK_IMG}" alt="" style="width:100%;height:100%;object-fit:cover">`;
-  if(imgs.length === 1) return `<img src="${safeImg(imgs[0])}" alt="${esc(opts.alt || '')}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`;
+  if(imgs.length === 1) return `<img ${respImg(imgs[0], 'wide')} alt="${esc(opts.alt || '')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`;
   const ctx = opts.ctx || id; const idx = Math.max(0, Math.min(Number(opts.start || 0), imgs.length-1));
   return `<div class="slider" data-slider="${esc(ctx)}" data-count="${imgs.length}">
-    <div class="slider-track" style="transform:translateX(${-idx*100}%)">${imgs.map((src,i)=>`<img src="${safeImg(src)}" alt="${esc(opts.alt || '')} ${i+1}" loading="${i===0?'eager':'lazy'}" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`).join('')}</div>
+    <div class="slider-track" style="transform:translateX(${-idx*100}%)">${imgs.map((src,i)=>`<img ${respImg(src, 'wide')} alt="${esc(opts.alt || '')} ${i+1}" loading="${i===0?'eager':'lazy'}" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`).join('')}</div>
     <button class="slider-arrow prev" type="button" onclick="sliderMove('${esc(ctx)}',-1)" aria-label="Photo précédente">‹</button>
     <button class="slider-arrow next" type="button" onclick="sliderMove('${esc(ctx)}',1)" aria-label="Photo suivante">›</button>
     <div class="slider-dots">${imgs.map((_,i)=>`<button class="slider-dot ${i===idx?'active':''}" type="button" onclick="sliderGo('${esc(ctx)}',${i})" aria-label="Photo ${i+1}"></button>`).join('')}</div>
@@ -1733,7 +1782,8 @@ function renderHeroSlides(){
   const slides = getHeroSlides(); const box = document.getElementById('heroSlides'), controls = document.getElementById('heroControls');
   if(!box || !controls) return;
   heroIndex = Math.min(heroIndex, slides.length - 1);
-  box.innerHTML = slides.map((src,i) => `<div class="hero-slide ${i===heroIndex?'active':''}"><img src="${safeImg(src)}" alt="${esc(state.config.hotelName||'')} ${i+1}" ${i===0?'fetchpriority="high"':'loading="lazy"'} onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`).join('');
+  box.innerHTML = slides.map((src,i) => `<div class="hero-slide ${i===heroIndex?'active':''}"><img ${i===0 ? respImg(src, 'hero') + ' fetchpriority="high"' : 'data-hero="'+i+'" src="'+FALLBACK_IMG+'"'} alt="${esc(state.config.hotelName||'')} ${i+1}" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`).join('');
+  loadHeroSlide(heroIndex); loadHeroSlide((heroIndex+1)%slides.length);
   if(slides.length > 1){
     controls.innerHTML = `<button class="hero-arrow" type="button" onclick="heroMove(-1)" aria-label="Image précédente">‹</button><div class="hero-dots">${slides.map((_,i)=>`<button class="hero-dot ${i===heroIndex?'active':''}" type="button" onclick="heroGo(${i})" aria-label="Image ${i+1}"></button>`).join('')}</div><span class="hero-count">${String(heroIndex+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}</span><button class="hero-arrow" type="button" onclick="heroMove(1)" aria-label="Image suivante">›</button>`;
     startHeroTimer();
@@ -1746,6 +1796,7 @@ function heroApply(idx){
   heroIndex = ((idx % slides.length) + slides.length) % slides.length;
   slides.forEach((s,i) => s.classList.toggle('active', i === heroIndex));
   document.querySelectorAll('.hero-dot').forEach((d,i) => d.classList.toggle('active', i === heroIndex));
+  loadHeroSlide(heroIndex); loadHeroSlide((heroIndex+1)%slides.length);
   const c = document.getElementById('heroControls')?.querySelector('.hero-count'); if(c) c.textContent = `${String(heroIndex+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
 }
 function heroMove(dir){ heroApply(heroIndex + dir); startHeroTimer(); }
@@ -1770,7 +1821,7 @@ function getBannerTwoSlides(){ const c = state.config; if(isCloudLoading && !has
 function renderBannerTwo(){
   const c = state.config; const slidesBox = document.getElementById('bannerTwoSlides'), content = document.getElementById('bannerTwoContent'); if(!slidesBox || !content) return;
   const slides = getBannerTwoSlides(); bannerIndex = Math.min(bannerIndex, slides.length - 1);
-  slidesBox.innerHTML = slides.map((src,i) => `<div class="banner-slide ${i===bannerIndex?'active':''}"><img src="${safeImg(src)}" alt="Bannière ${i+1}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`).join('');
+  slidesBox.innerHTML = slides.map((src,i) => `<div class="banner-slide ${i===bannerIndex?'active':''}"><img ${respImg(src, 'wide')} alt="Bannière ${i+1}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`).join('');
   const has = c.bannerTwoTitle || c.bannerTwoText || c.bannerTwoButton;
   content.classList.toggle('hidden', !has);
   content.innerHTML = has ? `${c.bannerTwoTitle?`<h3>${esc(c.bannerTwoTitle)}</h3>`:''}${c.bannerTwoText?`<p>${esc(c.bannerTwoText)}</p>`:''}${c.bannerTwoButton?(c.bannerTwoLink && safeUrl(c.bannerTwoLink)!=='#'?`<a class="banner-button" href="${esc(safeUrl(c.bannerTwoLink))}" target="_blank" rel="noopener noreferrer">${esc(c.bannerTwoButton)}</a>`:`<button class="banner-button" type="button" onclick="go('offers')">${esc(c.bannerTwoButton)}</button>`):''}` : '';
@@ -1820,7 +1871,7 @@ function startEditorialTimer(){ clearInterval(editorialTimer); const sec = Math.
 function renderEditorial(){
   const images = getEditorialImages(); const slogan = document.getElementById('editorialSlogan'); if(slogan) slogan.textContent = state.config.editorialSlogan || 'VOTRE HAVRE DE PAIX';
   const track = document.getElementById('editorialTrack'); if(!track) return;
-  track.innerHTML = images.map((src,i) => { const cap = getEditorialCaption(i); return `<div class="editorial-slide"><img src="${safeImg(src)}" alt="Galerie ${i+1}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" onclick="openGallery('editorial',${i})">${cap?`<span class="editorial-caption">${esc(cap)}</span>`:''}</div>`; }).join('');
+  track.innerHTML = images.map((src,i) => { const cap = getEditorialCaption(i); return `<div class="editorial-slide"><img ${respImg(src, 'wide')} alt="Galerie ${i+1}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" onclick="openGallery('editorial',${i})">${cap?`<span class="editorial-caption">${esc(cap)}</span>`:''}</div>`; }).join('');
   editorialIndex = 0; requestAnimationFrame(updateEditorialSlide); startEditorialTimer();
 }
 function moveEditorial(dir){ const count = getEditorialImages().length; editorialIndex = (editorialIndex+dir+count)%count; updateEditorialSlide(); startEditorialTimer(); }
@@ -1871,7 +1922,7 @@ function roomCard(r, eager=false){
   const nav = imgs.length>1 ? `<button class="photo-arrow prev" onclick="cyclePhoto('${esc(r.id)}',-1,${imgs.length})" aria-label="Photo précédente">‹</button><button class="photo-arrow next" onclick="cyclePhoto('${esc(r.id)}',1,${imgs.length})" aria-label="Photo suivante">›</button><button class="photo-nav prev" onclick="cyclePhoto('${esc(r.id)}',-1,${imgs.length})" aria-label="Précédent"></button><button class="photo-nav next" onclick="cyclePhoto('${esc(r.id)}',1,${imgs.length})" aria-label="Suivant"></button><button class="photo-open" onclick="openRoom('${esc(r.id)}')" aria-label="Voir ${esc(r.name)}"></button><div class="photo-dots">${imgs.map((_,i)=>`<span class="photo-dot ${i===idx?'active':''}"></span>`).join('')}</div><span class="photo-count">${idx+1}/${imgs.length}</span>` : `<button class="photo-open single" onclick="openRoom('${esc(r.id)}')" aria-label="Voir ${esc(r.name)}"></button>`;
   return `<article class="room-card">
     <div class="room-photo" data-room-photo="${esc(r.id)}" data-swipe-room="${esc(r.id)}" data-swipe-count="${slides.length}">
-      <div class="product-photo-track" style="transform:translateX(${-idx*100}%)">${slides.map((image,i)=>`<img src="${safeImg(image)}" alt="${esc(r.name)} - photo ${i+1}" loading="${eager&&i===0?'eager':'lazy'}" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`).join('')}</div>
+      <div class="product-photo-track" style="transform:translateX(${-idx*100}%)">${slides.map((image,i)=>`<img ${respImg(image, 'card')} alt="${esc(r.name)} - photo ${i+1}" loading="${eager&&i===0?'eager':'lazy'}" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`).join('')}</div>
       ${r.badge?`<span class="room-badge">${esc(r.badge)}</span>`:''}
       <button class="fav-btn ${isFav?'active':''}" onclick="toggleFav('${esc(r.id)}')" aria-label="Favori"><svg viewBox="0 0 24 24" width="15" height="15" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
       ${nav}
@@ -1919,10 +1970,10 @@ function openRoom(id){ const r = state.rooms.find(x=>x.id===id); if(!r) return; 
   document.getElementById('roomModalCat').textContent = cat?cat.name:'Chambre';
   document.getElementById('roomModalBody').innerHTML = `
     <div class="modal-photo-wrap" data-swipe-modal="true" data-swipe-count="${imgs.length}">
-      <img class="modal-photo" id="modalMainImg" src="${safeImg(imgs[idx])}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" alt="${esc(r.name)}">
+      <img class="modal-photo" id="modalMainImg" ${respImg(imgs[idx], 'wide')} onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" alt="${esc(r.name)}">
       ${imgs.length>1?`<button class="modal-arrow prev" onclick="modalMove(-1)" aria-label="Précédente">‹</button><button class="modal-arrow next" onclick="modalMove(1)" aria-label="Suivante">›</button><div class="modal-dots">${imgs.map((_,i)=>`<span class="modal-dot ${i===idx?'active':''}"></span>`).join('')}</div>`:''}
     </div>
-    ${imgs.length>1?`<div class="modal-thumbs">${imgs.map((src,i)=>`<button class="modal-thumb ${i===idx?'active':''}" onclick="modalSet(${i})" aria-label="Photo ${i+1}"><img src="${safeImg(src)}" alt="" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></button>`).join('')}</div>`:''}
+    ${imgs.length>1?`<div class="modal-thumbs">${imgs.map((src,i)=>`<button class="modal-thumb ${i===idx?'active':''}" onclick="modalSet(${i})" aria-label="Photo ${i+1}"><img ${respImg(src, 'tiny')} alt="" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></button>`).join('')}</div>`:''}
     <h2 class="modal-room-name">${esc(r.name)}</h2>
     <div><span class="modal-price">${fmt(r.price)}<small> / nuit</small></span>${r.oldPrice?`<span class="modal-old">${fmt(r.oldPrice)}</span>`:''}</div>
     ${r.description?`<p class="modal-desc">${esc(r.description)}</p>`:''}
@@ -1963,7 +2014,7 @@ function renderGallery(){
   if(!galleryCtx) return;
   document.getElementById('galleryTitle').textContent = galleryCtx.title;
   const img = galleryCtx.images[galleryIndex];
-  document.getElementById('galleryStage').innerHTML = `<img src="${safeImg(img)}" alt="${esc(galleryCtx.title)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`;
+  document.getElementById('galleryStage').innerHTML = `<img src="${safeImg(imgBig(img))}" alt="${esc(galleryCtx.title)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`;
   const cap = galleryCtx.captions[galleryIndex] || '';
   document.getElementById('galleryFoot').innerHTML = `${galleryCtx.date?`<div class="news-date" style="color:#D9C69A">${esc(galleryCtx.date)}</div>`:''}${cap?`<div class="gallery-caption">${esc(cap)}</div>`:''}${galleryCtx.text?`<div class="gallery-caption" style="white-space:pre-line;text-align:left;max-height:22vh;overflow-y:auto">${esc(galleryCtx.text)}</div>`:''}
     ${galleryCtx.images.length>1?`<div class="gallery-nav"><button type="button" onclick="galleryMove(-1)" aria-label="Précédente">‹</button><span class="gallery-index">${String(galleryIndex+1).padStart(2,'0')} / ${String(galleryCtx.images.length).padStart(2,'0')}</span><button type="button" onclick="galleryMove(1)" aria-label="Suivante">›</button></div>`:''}`;
@@ -1973,17 +2024,17 @@ function closeGallery(){ document.getElementById('galleryOverlay').classList.rem
 
 /* ---------------- OFFRES / SERVICES / ACTUALITÉS ---------------- */
 function offerCard(o){ return `<article class="offer-card">
-  <div class="offer-photo"><img src="${safeImg(o.image)}" alt="${esc(o.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">${o.badge?`<span class="offer-badge">${esc(o.badge)}</span>`:''}</div>
+  <div class="offer-photo"><img ${respImg(o.image, 'wide')} alt="${esc(o.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">${o.badge?`<span class="offer-badge">${esc(o.badge)}</span>`:''}</div>
   <div class="offer-content"><h3 class="offer-title">${esc(o.title)}</h3><p class="offer-desc">${esc(o.description)}</p>
     <div class="offer-foot"><span class="offer-valid">${esc(o.valid||'')}</span>${o.link&&o.link.trim()?`<button class="offer-link" onclick="goView(this.dataset.v)" data-v="${esc(o.link.trim())}">En profiter</button>`:`<button class="offer-link" onclick="go('rooms')">Voir les chambres</button>`}</div>
   </div></article>`; }
 function serviceCard(s){ return `<article class="service-card">
-  <div class="service-photo"><span class="service-icon">${icon(s.icon||'sparkle')}</span><img src="${safeImg(s.image)}" alt="${esc(s.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>
+  <div class="service-photo"><span class="service-icon">${icon(s.icon||'sparkle')}</span><img ${respImg(s.image, 'wide')} alt="${esc(s.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>
   <div class="service-body"><h3 class="service-name">${esc(s.name)}</h3><p class="service-desc">${esc(s.description)}</p></div></article>`; }
 function newsCard(n){
   const g = ((n.gallery && n.gallery.length) ? n.gallery : [n.image]).filter(Boolean);
   return `<article class="news-card">
-  <div class="news-photo"><img src="${safeImg(n.image||g[0])}" alt="${esc(n.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">${g.length>1?`<span class="news-photo-count">${g.length} photos</span>`:''}</div>
+  <div class="news-photo"><img ${respImg(n.image||g[0], 'wide')} alt="${esc(n.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">${g.length>1?`<span class="news-photo-count">${g.length} photos</span>`:''}</div>
   <div class="news-body"><span class="news-date">${esc(n.date||'')}</span><h3 class="news-title">${esc(n.title)}</h3><p class="news-excerpt">${esc(n.excerpt||n.body||'')}</p><button class="news-link" onclick="openNews('${esc(n.id)}')">Lire la suite</button></div></article>`;
 }
 
@@ -1994,7 +2045,7 @@ function renderMenuTeaser(){
   const m = state.menu || {}; const secs = menuSections().slice(0,2);
   const sub = document.getElementById('menuTeaserSub'); if(sub) sub.textContent = hoursShort();
   body.innerHTML = secs.map(sec => `<div class="menu-preview-cat"><h4>${esc(sec.name)}</h4>${(sec.items||[]).slice(0,4).map(it => `<div class="menu-preview-item"><span class="mp-name">${esc(it.name)}</span><span class="mp-dots"></span><span class="mp-price">${fmt(it.price)}</span></div>`).join('')}</div>`).join('')
-    + `<div class="menu-teaser-photo" style="grid-column:1/-1"><img src="${safeImg((m.images||[])[0])}" alt="Restaurant" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`;
+    + `<div class="menu-teaser-photo" style="grid-column:1/-1"><img ${respImg((m.images||[])[0], 'wide')} alt="Restaurant" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`;
 }
 function renderMenu(){
   const el = document.getElementById('view-menu'); if(!el) return;
@@ -2021,9 +2072,9 @@ function renderMenu(){
 function secPhotosHTML(sec){
   const imgs = ((sec && Array.isArray(sec.photos)) ? sec.photos : []).filter(Boolean);
   if(!imgs.length) return '';
-  if(imgs.length === 1) return `<div class="menu-photos one"><img src="${safeImg(imgs[0])}" alt="${esc(sec.name||'')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`;
+  if(imgs.length === 1) return `<div class="menu-photos one"><img ${respImg(imgs[0], 'wide')} alt="${esc(sec.name||'')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>`;
   return `<div class="menu-photos"><div class="slider" data-slider="sec-${esc(sec.id)}" data-count="${imgs.length}">
-    <div class="slider-track" style="transform:translateX(0%)">${imgs.map((src,i)=>`<img src="${safeImg(src)}" alt="${esc(sec.name||'')} ${i+1}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`).join('')}</div>
+    <div class="slider-track" style="transform:translateX(0%)">${imgs.map((src,i)=>`<img ${respImg(src, 'wide')} alt="${esc(sec.name||'')} ${i+1}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`).join('')}</div>
     <button class="slider-arrow prev" type="button" onclick="sliderMove('sec-${esc(sec.id)}',-1)" aria-label="Photo précédente">‹</button>
     <button class="slider-arrow next" type="button" onclick="sliderMove('sec-${esc(sec.id)}',1)" aria-label="Photo suivante">›</button>
     <div class="slider-dots">${imgs.map((_,i)=>`<button class="slider-dot ${i===0?'active':''}" type="button" onclick="sliderGo('sec-${esc(sec.id)}',${i})" aria-label="Photo ${i+1}"></button>`).join('')}</div>
@@ -2036,7 +2087,7 @@ function scrollToMenuSec(id){ const el = document.getElementById('menu-sec-'+id)
 function locTeaserHTML(){
   const l = state.location || {}; const c = state.config;
   return `<div class="loc-card">
-    <div class="loc-card-media"><img src="${safeImg(l.image)}" alt="Localisation de l’hôtel" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>
+    <div class="loc-card-media"><img ${respImg(l.image, 'wide')} alt="Localisation de l’hôtel" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></div>
     <div class="loc-card-body">
       <div class="eyebrow">${esc(l.label||'Nous trouver')}</div>
       <h3>${esc(l.title||'Nous trouver')}</h3>
@@ -2865,7 +2916,7 @@ window.addEventListener('hashchange',handleAdminRoute);
 function checkAppVersion(){ const stored=safeGet(APP_VERSION_KEY); if(stored&&stored!==String(STATE_VERSION)) document.getElementById('versionBar')?.classList.remove('hidden'); try{ localStorage.setItem(APP_VERSION_KEY,String(STATE_VERSION)); }catch(e){} }
 function hideBootLoader(){ const el=document.getElementById('bootLoader'); if(!el||el.classList.contains('boot-done')) return; el.classList.add('boot-done'); setTimeout(()=>el.remove(),220); }
 function preloadImage(src,timeoutMs=12000){ return new Promise(resolve=>{ if(!src||String(src).startsWith('data:')) return resolve(); let done=false; const f=()=>{ if(done) return; done=true; clearTimeout(t); resolve(); }; const t=setTimeout(f,timeoutMs); const img=new Image(); img.onload=f; img.onerror=f; img.src=src; }); }
-async function preloadCriticalImages(){ const loader=document.getElementById('bootLoader'); if(!loader||loader.classList.contains('boot-done')) return; const urls=[]; const add=u=>{ if(u&&!urls.includes(u)) urls.push(u); }; add(state.config?.heroImage); add(state.config?.about?.image); add(state.config?.bannerTwoImage); if(state.config?.introEnabled) add(state.config?.introBackgroundImage); await Promise.all(urls.map(u=>preloadImage(u,12000))); }
+async function preloadCriticalImages(){ const loader=document.getElementById('bootLoader'); if(!loader||loader.classList.contains('boot-done')) return; const waits=[]; const heroImg=document.querySelector('#heroSlides .hero-slide img'); if(heroImg && !(heroImg.complete && heroImg.naturalWidth>0)) waits.push(new Promise(res=>{ const done=()=>res(); heroImg.addEventListener('load',done,{once:true}); heroImg.addEventListener('error',done,{once:true}); setTimeout(res,2500); })); if(state.config?.introEnabled){ const u=state.config.introBackgroundImage ? imgWide(state.config.introBackgroundImage) : ''; if(u) waits.push(preloadImage(u,9000)); } await Promise.all(waits); }
 
 load();
 applyAccentColor(state.config.accentColor||'');
